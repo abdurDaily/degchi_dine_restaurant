@@ -364,6 +364,9 @@
                                 @php
                                     $revTotal  = (float) $stats['orders_revenue'];
                                     $revDone   = (float) $stats['orders_revenue_completed'];
+                                    $revConf   = (float) $stats['orders_revenue_confirmed'];
+                                    $revPend   = (float) $stats['orders_revenue_pending'];
+                                    $revCanc   = (float) $stats['orders_revenue_canceled'];
                                     $revPct    = $revTotal > 0 ? min(100, round(($revDone / $revTotal) * 100)) : 0;
                                 @endphp
                                 <div class="dd-revenue-split">
@@ -378,8 +381,22 @@
 
                                     <div class="dd-revenue-split-row mt-3">
                                         <span><i class="ri-time-fill text-warning me-1"></i> Confirmed (awaiting completion)</span>
-                                        <strong>৳ {{ number_format(max(0, $revTotal - $revDone), 2) }}</strong>
+                                        <strong>৳ {{ number_format($revConf, 2) }}</strong>
                                     </div>
+
+                                    <div class="dd-revenue-split-row mt-2">
+                                        <span><i class="ri-loader-4-line text-info me-1"></i> Pending (not yet accepted)</span>
+                                        <strong>৳ {{ number_format($revPend, 2) }}</strong>
+                                    </div>
+
+                                    <div class="dd-revenue-split-row mt-2">
+                                        <span><i class="ri-close-circle-line text-danger me-1"></i> Canceled (excluded from total)</span>
+                                        <strong class="text-muted">৳ {{ number_format($revCanc, 2) }}</strong>
+                                    </div>
+
+                                    <small class="text-muted d-block mt-2">
+                                        Completed + Confirmed + Pending = ৳ {{ number_format($revDone + $revConf + $revPend, 2) }}
+                                    </small>
 
                                     @if (! $isFiltered)
                                         <div class="dd-revenue-split-row mt-3 pt-3 border-top">

@@ -44,6 +44,9 @@ class DashboardController extends Controller
             'orders_new'      => 0,
             'orders_revenue'  => 0,
             'orders_revenue_completed' => 0,
+            'orders_revenue_confirmed' => 0,
+            'orders_revenue_pending'   => 0,
+            'orders_revenue_canceled'  => 0,
             'revenue_today'   => 0,
             'revenue_completed_today' => 0,
             'members_total'   => 0,
@@ -77,18 +80,33 @@ class DashboardController extends Controller
             $stats['orders_total']   = (clone $orderBase)->count();
             $stats['orders_pending'] = (int) ($orderStatusCounts['pending'] ?? 0);
             $stats['orders_new']     = (clone $orderBase)->whereNull('viewed_at')->count();
+            // Total Revenue = every order amount regardless of status, except canceled orders
             $stats['orders_revenue'] = (float) (clone $orderBase)
-                ->whereIn('status', ['confirmed', 'completed'])
+                ->where('status', '!=', 'canceled')
                 ->sum('final_amount');
 
+            // Completed Order Revenue = only orders whose status is "completed"
             $stats['orders_revenue_completed'] = (float) (clone $orderBase)
                 ->where('status', 'completed')
+                ->sum('final_amount');
+
+            $stats['orders_revenue_confirmed'] = (float) (clone $orderBase)
+                ->where('status', 'confirmed')
+                ->sum('final_amount');
+
+            $stats['orders_revenue_pending'] = (float) (clone $orderBase)
+                ->where('status', 'pending')
+                ->sum('final_amount');
+
+            $stats['orders_revenue_canceled'] = (float) (clone $orderBase)
+                ->where('status', 'canceled')
                 ->sum('final_amount');
 
             // "Today's" metrics are shown only when no filter is selected
             if (! $isFiltered) {
                 $stats['orders_today']  = Order::forUserBranch()->whereDate('created_at', today())->count();
-                $stats['revenue_today'] = (float) Order::forUserBranch()->whereIn('status', ['confirmed', 'completed'])
+                $stats['revenue_today'] = (float) Order::forUserBranch()
+                    ->where('status', '!=', 'canceled')
                     ->whereDate('created_at', today())
                     ->sum('final_amount');
                 $stats['revenue_completed_today'] = (float) Order::forUserBranch()->where('status', 'completed')
@@ -108,7 +126,7 @@ class DashboardController extends Controller
             // Monthly revenue chart — shown only in the unfiltered (default) view
             if (! $isFiltered) {
                 $monthlyRevenue = Order::forUserBranch()
-                    ->whereIn('status', ['confirmed', 'completed'])
+                    ->where('status', '!=', 'canceled')
                     ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
                     ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month_key, SUM(final_amount) as total")
                     ->groupBy('month_key')
