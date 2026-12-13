@@ -151,8 +151,10 @@
                                 <div>
                                     <div class="dd-stat-label">Total Orders</div>
                                     <div class="dd-stat-value">{{ number_format($stats['orders_total']) }}</div>
-                                    <div class="dd-stat-meta">{{ $stats['orders_today'] }} today · {{ $stats['orders_new'] }}
-                                        unread</div>
+                                    <div class="dd-stat-meta">{{ $stats['orders_today'] }} today ·
+                                        {{ $stats['orders_completed'] }} completed ·
+                                        {{ $stats['orders_canceled'] }} canceled ·
+                                        {{ $stats['orders_new'] }} unread</div>
                                 </div>
                             </div>
                         </div>
@@ -179,10 +181,11 @@
                                     <div class="dd-stat-meta">
                                         @if ($isFiltered)
                                             @php $share = $stats['orders_revenue'] > 0 ? round(($stats['orders_revenue_completed'] / $stats['orders_revenue']) * 100) : 0; @endphp
-                                            {{ $share }}% of total revenue
+                                            {{ $share }}% of total revenue ·
                                         @else
-                                            ৳ {{ number_format($stats['revenue_completed_today'], 0) }} today
+                                            ৳ {{ number_format($stats['revenue_completed_today'], 0) }} today ·
                                         @endif
+                                        {{ number_format($stats['orders_completed']) }} orders
                                     </div>
                                 </div>
                             </div>
@@ -390,12 +393,19 @@
                                     </div>
 
                                     <div class="dd-revenue-split-row mt-2">
-                                        <span><i class="ri-close-circle-line text-danger me-1"></i> Canceled (excluded from total)</span>
+                                        <span><i class="ri-close-circle-line text-danger me-1"></i> Canceled</span>
                                         <strong class="text-muted">৳ {{ number_format($revCanc, 2) }}</strong>
                                     </div>
 
+                                    <div class="dd-revenue-split-row mt-2">
+                                        <span><i class="ri-coupon-3-line text-secondary me-1"></i> Total discounts given</span>
+                                        <strong class="text-muted">৳ {{ number_format((float) $stats['orders_discount_total'], 2) }}</strong>
+                                    </div>
+
                                     <small class="text-muted d-block mt-2">
-                                        Completed + Confirmed + Pending = ৳ {{ number_format($revDone + $revConf + $revPend, 2) }}
+                                        Completed + Confirmed + Pending + Canceled = ৳
+                                        {{ number_format($revDone + $revConf + $revPend + $revCanc, 2) }}
+                                        (= Total Order Amount)
                                     </small>
 
                                     @if (! $isFiltered)

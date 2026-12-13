@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $user = auth()->user();
+        $user = $request->user();
 
         // ================= DATE FILTER =================
         $from = $request->query('from');
@@ -39,6 +39,8 @@ class DashboardController extends Controller
 
         $stats = [
             'orders_total'    => 0,
+            'orders_completed' => 0,
+            'orders_canceled' => 0,
             'orders_today'    => 0,
             'orders_pending'  => 0,
             'orders_new'      => 0,
@@ -47,6 +49,7 @@ class DashboardController extends Controller
             'orders_revenue_confirmed' => 0,
             'orders_revenue_pending'   => 0,
             'orders_revenue_canceled'  => 0,
+            'orders_discount_total'    => 0,
             'revenue_today'   => 0,
             'revenue_completed_today' => 0,
             'members_total'   => 0,
@@ -77,19 +80,25 @@ class DashboardController extends Controller
                 ->groupBy('status')
                 ->pluck('total', 'status');
 
-            $stats['orders_total']   = (clone $orderBase)->count();
-            $stats['orders_pending'] = (int) ($orderStatusCounts['pending'] ?? 0);
-            $stats['orders_new']     = (clone $orderBase)->whereNull('viewed_at')->count();
-            // Total Revenue = every order amount regardless of status, except canceled orders
+            $stats['orders_total']    = (clone $orderBase)->count();
+            $stats['orders_pending']  = (int) ($orderStatusCounts['pending'] ?? 0);
+            $stats['orders_completed'] = (int) ($orderStatusCounts['completed'] ?? 0);
+            $stats['orders_canceled']  = (int) ($orderStatusCounts['canceled'] ?? 0);
+            $stats['orders_new']      = (clone $orderBase)->whereNull('viewed_at')->count();
+
+            // (1) Total Order Amount — ALL orders, every status (pending/confirmed/
+            //     completed/canceled ...), same date range + branch scope as the rest.
+            //     This is gross order value, not recognized revenue.
             $stats['orders_revenue'] = (float) (clone $orderBase)
-                ->where('status', '!=', 'canceled')
                 ->sum('final_amount');
 
-            // Completed Order Revenue = only orders whose status is "completed"
+            // (2) Completed Order Revenue — ONLY status = completed.
+            //     Canceled / pending / confirmed orders can never land here.
             $stats['orders_revenue_completed'] = (float) (clone $orderBase)
                 ->where('status', 'completed')
                 ->sum('final_amount');
 
+            // Per-status breakdown so the revenue panel always reconciles with (1).
             $stats['orders_revenue_confirmed'] = (float) (clone $orderBase)
                 ->where('status', 'confirmed')
                 ->sum('final_amount');
@@ -102,11 +111,16 @@ class DashboardController extends Controller
                 ->where('status', 'canceled')
                 ->sum('final_amount');
 
+            // (3) Total Discounts — existing order discount calculation
+            //     (offer + member + coupon, capped at the order subtotal).
+            $stats['orders_discount_total'] = (float) (clone $orderBase)
+                ->sum('discount_amount');
+
             // "Today's" metrics are shown only when no filter is selected
             if (! $isFiltered) {
                 $stats['orders_today']  = Order::forUserBranch()->whereDate('created_at', today())->count();
+                // same rule as Total Order Amount: every status
                 $stats['revenue_today'] = (float) Order::forUserBranch()
-                    ->where('status', '!=', 'canceled')
                     ->whereDate('created_at', today())
                     ->sum('final_amount');
                 $stats['revenue_completed_today'] = (float) Order::forUserBranch()->where('status', 'completed')
@@ -123,10 +137,10 @@ class DashboardController extends Controller
                 ->take(10)
                 ->get(['id', 'customer_name', 'customer_phone', 'final_amount', 'status', 'payment_status', 'created_at', 'viewed_at']);
 
-            // Monthly revenue chart — shown only in the unfiltered (default) view
+            // Monthly order-value chart — same rule as Total Order Amount (all statuses),
+            // shown only in the unfiltered (default) view
             if (! $isFiltered) {
                 $monthlyRevenue = Order::forUserBranch()
-                    ->where('status', '!=', 'canceled')
                     ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
                     ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month_key, SUM(final_amount) as total")
                     ->groupBy('month_key')
