@@ -90,7 +90,7 @@
                     <h4>Order Details</h4>
                     <table class="inv-kv" cellpadding="0" cellspacing="0">
                         <tr><td class="k">Order No</td><td class="v">#{{ $order->id }}</td></tr>
-                        <tr><td class="k">Date</td><td class="v">{{ $order->created_at->format('d M Y, h:i A') }}</td></tr>
+                        <tr><td class="k">Date</td><td class="v">{{ $order->created_at->format('d M Y, g:i A') }}</td></tr>
                         <tr>
                             <td class="k">Status</td>
                             <td class="v">

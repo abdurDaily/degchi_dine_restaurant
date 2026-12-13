@@ -133,7 +133,8 @@ class OrderController extends Controller
 
                     return '<span class="badge order-branch-badge order-branch-assigned">' . e($order->branch->name ?? 'Unknown') . '</span>';
                 })
-                ->addColumn('date', fn($order) => $order->created_at->format('Y-m-d H:i'))
+                // Bangladesh time (config/app.php timezone = Asia/Dhaka).
+                ->addColumn('date', fn($order) => $order->created_at->format('d M Y, g:i A'))
                 ->addColumn('is_new', fn($order) => is_null($order->viewed_at) ? 1 : 0)
                 ->addColumn('action', function($order) {
                     return '<button class="btn btn-sm btn-info view-order-btn" data-id="' . $order->id . '" data-url="' . route('orders.show', $order->id) . '"><i class="fas fa-eye"></i> View</button>';

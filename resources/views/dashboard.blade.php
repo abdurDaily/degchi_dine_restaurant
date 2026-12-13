@@ -137,9 +137,14 @@
             </div>
         @else
             {{-- Primary stats --}}
+            @php
+                // When both order + member cards are shown there are 5 cards: spread them evenly at xl
+                $fiveUp = auth()->user()->can('orders-show') && auth()->user()->can('members-show');
+                $statCol = $fiveUp ? 'col-xl' : 'col-xl-3';
+            @endphp
             <div class="row g-3 mb-4">
                 @can('orders-show')
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 {{ $statCol }}">
                         <div class="card dd-stat-card">
                             <div class="card-body d-flex align-items-center gap-3">
                                 <div class="dd-stat-icon teal"><i class="ri-shopping-bag-3-line"></i></div>
@@ -152,7 +157,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 {{ $statCol }}">
                         <div class="card dd-stat-card">
                             <div class="card-body d-flex align-items-center gap-3">
                                 <div class="dd-stat-icon gold"><i class="ri-money-dollar-circle-line"></i></div>
@@ -164,7 +169,26 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 {{ $statCol }}">
+                        <div class="card dd-stat-card">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <div class="dd-stat-icon green"><i class="ri-checkbox-circle-line"></i></div>
+                                <div>
+                                    <div class="dd-stat-label">Completed Order Revenue</div>
+                                    <div class="dd-stat-value">৳ {{ number_format($stats['orders_revenue_completed'], 0) }}</div>
+                                    <div class="dd-stat-meta">
+                                        @if ($isFiltered)
+                                            @php $share = $stats['orders_revenue'] > 0 ? round(($stats['orders_revenue_completed'] / $stats['orders_revenue']) * 100) : 0; @endphp
+                                            {{ $share }}% of total revenue
+                                        @else
+                                            ৳ {{ number_format($stats['revenue_completed_today'], 0) }} today
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 {{ $statCol }}">
                         <div class="card dd-stat-card">
                             <div class="card-body d-flex align-items-center gap-3">
                                 <div class="dd-stat-icon orange"><i class="ri-time-line"></i></div>
@@ -178,7 +202,7 @@
                     </div>
                 @endcan
                 @can('members-show')
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 {{ $statCol }}">
                         <div class="card dd-stat-card">
                             <div class="card-body d-flex align-items-center gap-3">
                                 <div class="dd-stat-icon green"><i class="ri-user-heart-line"></i></div>
@@ -302,7 +326,7 @@
                                                     <td><span
                                                             class="dd-status-pill {{ $order->status }}">{{ $order->status }}</span>
                                                     </td>
-                                                    <td><small>{{ $order->created_at->format('M d, H:i') }}</small></td>
+                                                    <td><small>{{ $order->created_at->format('d M Y, g:i A') }}</small></td>
                                                     <td>
                                                         <a href="{{ route('orders.show', $order) }}"
                                                             class="btn btn-sm btn-soft-info">View</a>
@@ -324,6 +348,53 @@
                 {{-- Sidebar panels --}}
                 <div class="{{ auth()->user()->can('orders-show') ? 'col-xl-4' : 'col-xl-12' }}">
                     @can('orders-show')
+                        <div class="card dd-panel mb-3">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title"><i class="ri-money-dollar-circle-line me-1"></i> Total Revenue</h5>
+                                <span class="dd-metric-chip">
+                                    <span>{{ $isFiltered ? \Carbon\Carbon::parse($rangeFrom)->format('M d') . ' – ' . \Carbon\Carbon::parse($rangeTo)->format('M d') : 'All time' }}</span>
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <div class="dd-revenue-total">
+                                    <span class="dd-revenue-total-label">Total Revenue</span>
+                                    <span class="dd-revenue-total-value">৳ {{ number_format($stats['orders_revenue'], 2) }}</span>
+                                </div>
+
+                                @php
+                                    $revTotal  = (float) $stats['orders_revenue'];
+                                    $revDone   = (float) $stats['orders_revenue_completed'];
+                                    $revPct    = $revTotal > 0 ? min(100, round(($revDone / $revTotal) * 100)) : 0;
+                                @endphp
+                                <div class="dd-revenue-split">
+                                    <div class="dd-revenue-split-row">
+                                        <span><i class="ri-checkbox-circle-fill text-success me-1"></i> Completed orders</span>
+                                        <strong>৳ {{ number_format($revDone, 2) }}</strong>
+                                    </div>
+                                    <div class="dd-bar-track mt-2">
+                                        <div class="dd-bar-fill" style="width: {{ $revPct }}%;"></div>
+                                    </div>
+                                    <small class="text-muted">{{ $revPct }}% of total revenue</small>
+
+                                    <div class="dd-revenue-split-row mt-3">
+                                        <span><i class="ri-time-fill text-warning me-1"></i> Confirmed (awaiting completion)</span>
+                                        <strong>৳ {{ number_format(max(0, $revTotal - $revDone), 2) }}</strong>
+                                    </div>
+
+                                    @if (! $isFiltered)
+                                        <div class="dd-revenue-split-row mt-3 pt-3 border-top">
+                                            <span><i class="ri-calendar-check-line text-primary me-1"></i> Today</span>
+                                            <strong>৳ {{ number_format($stats['revenue_today'], 2) }}</strong>
+                                        </div>
+                                        <div class="dd-revenue-split-row mt-2">
+                                            <span class="text-muted small">Completed today</span>
+                                            <strong class="small">৳ {{ number_format($stats['revenue_completed_today'], 2) }}</strong>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="card dd-panel mb-3">
                             <div class="card-header">
                                 <h5 class="card-title"><i class="ri-pie-chart-2-line me-1"></i> Orders by Status</h5>

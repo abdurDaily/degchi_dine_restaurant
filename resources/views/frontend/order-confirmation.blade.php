@@ -308,7 +308,7 @@
                             </div>
                             <div class="checkout-summary-row">
                                 <span>Order Time</span>
-                                <span class="checkout-summary-val">{{ $order->created_at->format('d M Y, h:i A') }}</span>
+                                <span class="checkout-summary-val">{{ $order->created_at->format('d M Y, g:i A') }}</span>
                             </div>
                             <div class="checkout-summary-row">
                                 <span>Payment</span>

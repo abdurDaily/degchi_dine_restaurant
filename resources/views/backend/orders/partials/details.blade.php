@@ -15,7 +15,7 @@
                     <div class="col-sm-6">
                         <div class="order-meta-box">
                             <span class="order-meta-label">Date</span>
-                            <span class="order-meta-value">{{ $order->created_at->format('M d, Y · H:i') }}</span>
+                            <span class="order-meta-value">{{ $order->created_at->format('d M Y, g:i A') }}</span>
                         </div>
                     </div>
                     <div class="col-sm-6">

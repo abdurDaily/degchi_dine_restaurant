@@ -1241,7 +1241,7 @@
                                     <div class="md-order-top">
                                         <div>
                                             <div class="md-order-id">Order #{{ $order->id }}</div>
-                                            <div class="md-order-date">{{ $order->created_at->format('d M Y · h:i A') }}
+                                            <div class="md-order-date">{{ $order->created_at->format('d M Y, g:i A') }}
                                             </div>
                                         </div>
                                         <div class="md-order-amount js-order-amount">

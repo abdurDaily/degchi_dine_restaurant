@@ -12,7 +12,7 @@
             <div class="list-group-item d-flex justify-content-between align-items-center">
                 <div>
                     <strong>Order #{{ $order->id }}</strong>
-                    <div class="text-muted">Placed: {{ $order->created_at->format('d M Y H:i') }}</div>
+                    <div class="text-muted">Placed: {{ $order->created_at->format('d M Y, g:i A') }}</div>
                     <div class="small">Total: ৳{{ number_format($order->final_amount,2) }} — Status: {{ ucfirst($order->status) }}</div>
                 </div>
                 <div class="btn-group">

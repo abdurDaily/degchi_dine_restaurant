@@ -340,7 +340,7 @@
                                     <th>Final</th>
                                     <th>Status</th>
                                     <th>Branch</th>
-                                    <th>Date</th>
+                                    <th>Date &amp; Time</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>

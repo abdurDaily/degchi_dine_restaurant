@@ -130,6 +130,10 @@ html[data-bs-theme="dark"] .dd-bar-track {
     background: rgba(255, 255, 255, 0.1);
 }
 
+html[data-bs-theme="dark"] .dd-revenue-split-row {
+    color: var(--admin-text, #e5e7eb);
+}
+
 html[data-bs-theme="dark"] .dd-quick-link {
     background: var(--admin-card, #1a2332);
     color: var(--admin-text, #e5e7eb);

@@ -43,7 +43,9 @@ class DashboardController extends Controller
             'orders_pending'  => 0,
             'orders_new'      => 0,
             'orders_revenue'  => 0,
+            'orders_revenue_completed' => 0,
             'revenue_today'   => 0,
+            'revenue_completed_today' => 0,
             'members_total'   => 0,
             'members_pending' => 0,
             'members_golden'  => 0,
@@ -79,10 +81,17 @@ class DashboardController extends Controller
                 ->whereIn('status', ['confirmed', 'completed'])
                 ->sum('final_amount');
 
+            $stats['orders_revenue_completed'] = (float) (clone $orderBase)
+                ->where('status', 'completed')
+                ->sum('final_amount');
+
             // "Today's" metrics are shown only when no filter is selected
             if (! $isFiltered) {
                 $stats['orders_today']  = Order::forUserBranch()->whereDate('created_at', today())->count();
                 $stats['revenue_today'] = (float) Order::forUserBranch()->whereIn('status', ['confirmed', 'completed'])
+                    ->whereDate('created_at', today())
+                    ->sum('final_amount');
+                $stats['revenue_completed_today'] = (float) Order::forUserBranch()->where('status', 'completed')
                     ->whereDate('created_at', today())
                     ->sum('final_amount');
             }

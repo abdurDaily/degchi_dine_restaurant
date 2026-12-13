@@ -8,7 +8,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="mb-1 fw-bold" style="color:#0d5566;">Order #{{ $order->id }}</h4>
-            <p class="text-muted mb-0 small">Placed {{ $order->created_at->format('F j, Y \a\t g:i A') }}</p>
+            <p class="text-muted mb-0 small">Placed {{ $order->created_at->format('d M Y, g:i A') }}</p>
         </div>
         <a href="{{ route('orders.index') }}" class="btn btn-soft-secondary">
             <i class="ri-arrow-left-line me-1"></i> Back to Orders
